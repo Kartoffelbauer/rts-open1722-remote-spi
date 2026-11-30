@@ -46,6 +46,8 @@ flowchart LR
 - **Hardware change:** the project now uses an Adafruit SHARP Memory Display 1.3" (LS013B7DH05) and a BME68x instead of the SSD1306 OLED and the BME280.
 - **Task 2:** standalone examples in [`examples/`](../examples) cover SPI on Board B without network: [`hello_world`](../examples/hello_world) (text on the display), [`air_quality`](../examples/air_quality) (sensor values on the display, two CS lines on SPI1) and [`cookie_clicker`](../examples/cookie_clicker) (demo). They use Zephyr's `ls0xx` and `bme680` drivers.
 - **Task 3:** the Requester pings the Responder once per second over UDP and logs the round-trip time; the Responder echoes. LEDs show link OK / error. Testing with one board and a PC is in [Debugging](debugging.md).
+- **Task 4:** tested with one board and a PC in both roles, see [Debugging](debugging.md).
+- **Task 5:** the Responder runs each request on its Byte Bus and answers it. The Requester reads the BME68x chip ID once per second as a test, matches the response and drives the LEDs. [`tools/gbb_pc.py`](../tools/gbb_pc.py) stands in for either board on a PC.
 - **Task 9:** PR to COVESA/Open1722 is merged.
 
 ## Related

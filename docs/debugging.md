@@ -2,41 +2,53 @@
 
 To debug each individual board and test data transfer over LAN using your PC.
 
-## PuTTY
+## Serial console
 
-To view all logs (printk and more) that the responder or requester will make you can use PuTTY.
+All logs (printk and more) of the Requester or the Responder come over the ST-LINK USB port at **115200** baud, 8 data bits, 1 stop bit, no parity, no flow control. Open the port on the host, not in the dev container (the container has no USB devices).
 
-1. Install PuTTY and start it.
+- **Windows:** PuTTY with *Connection Type* Serial, the board's COM port and the settings above.
+- **Linux:** `minicom -D /dev/ttyACM0 -b 115200`, or VS Code's Serial Monitor. Your user needs to be in the `dialout` group (`sudo usermod -aG dialout $USER`, then log out and back in).
 
-2. Set *Connection Type* to Serial. Then on the Category navigate to Serial. Enter the following options:
+Press the black RESET button to see the boot messages again.
 
-    - Enter the COM port the board is connected to.
-    - Speed (baud): 115200
-    - Data bits: 8
-    - Stop bits: 1
-    - Parity: None
-    - Flow control: None
+## Testing one board with the PC
 
-3. Check your options and press Open. Now you should see all Logging done by the requester or the responder.
+The PC stands in for the other board. Connect the board and the PC with an Ethernet cable and give the PC's Ethernet port a static IP with netmask `255.255.255.0`:
 
-## Wireshark and Ethernet
+- To test the **Requester**, the PC is the Responder: `192.168.1.11`
+- To test the **Responder**, the PC is the Requester: `192.168.1.10`
 
-To view the data transfer (over ethernet) between the board and the pc (therefore testing functionality) you can use Wireshark. Make sure to take the following steps first:
-
-1. Connect the board and your pc via an ethernet cable
-2. Set the Ethernet IP Address manually for your pc (follow any online guide on how to do that).
-    - Submask should always be `255.255.255.0`
-    - To test the requester set the IP Address to `192.168.1.11` as you are simulating the responder
-    - To test the responder set the IP Address to `192.168.1.10` as you are simulating the requester
-3. Start Wireshark (install it if not already installed)
-4. Go to Ethernet and filter by `udp.port == 17221`
-
-Once you flash the requester to the board you should see a GBB Write Request coming in every second.
-
-The responder logs every GBB Request it receives and drops any other datagram, so a test packet has to be a GBB datagram. For example, this sends a Write Request with the payload `aa bb cc` to Byte Bus 2 (needs Python):
+On Linux with NetworkManager, a separate connection keeps this apart from your normal setup:
 
 ```bash
-python -c "import socket; socket.socket(socket.AF_INET, socket.SOCK_DGRAM).sendto(bytes.fromhex('01020304 82001405 0011223344550001 1a054002 0000000000000000 00108000 aabbcc00'), ('192.168.1.11', 17221))"
+nmcli con add type ethernet ifname <iface> con-name gbb-test ipv4.method manual ipv4.addresses 192.168.1.10/24 connection.zone trusted
+nmcli con up gbb-test
+# switch roles:
+nmcli con mod gbb-test ipv4.addresses 192.168.1.11/24 && nmcli con up gbb-test
+# done:
+nmcli con down gbb-test
 ```
 
-The responder's log then shows `Write Request 16: Byte Bus 2` and `3 payload bytes: aa bb cc`.
+`connection.zone trusted` lets the board's packets through firewalld. That matters for the Responder test: the board answers from an ephemeral port (Annex J.4), not from 17221, so the firewall doesn't see the answer as a reply and would drop it. On Windows, allow Python through the firewall for private networks.
+
+[`tools/gbb_pc.py`](../tools/gbb_pc.py) plays the other board (needs only Python 3). Run it on the host.
+
+### Responder
+
+```bash
+python3 tools/gbb_pc.py requester
+```
+
+It sends one request per test case and checks the answer: the BME68x chip ID read, a display clear, and requests the Responder has to refuse with `err`=1 (unknown Byte Bus, `read_size` 0 or over 1440, empty Write Request, `ms`=1) or drop (a GBB Response, a non-GBB datagram). Each line shows PASS or FAIL with the response, and the board logs each request and its response. With the BME68x wired up, the chip ID read returns `61`. Without it, the read still succeeds but returns whatever MISO floats to, usually `00` or `ff`.
+
+### Requester
+
+```bash
+python3 tools/gbb_pc.py responder
+```
+
+It answers each request with `err`=0, and each read with `0x61` bytes. The Requester logs `Read Request N: chip ID 0x61, RTT ... us` once per second and toggles the green LED. Stop the script with Ctrl-C to see the timeout: the Requester logs `no response within 100 ms` and the red LED turns on.
+
+## Wireshark
+
+To see the datagrams themselves, capture on the PC's Ethernet port with the filter `udp && ip.addr == 192.168.1.0/24`. Filtering on `udp.port == 17221` alone misses the responses, which come from an ephemeral port (Zephyr picks one from 32768 up) and go to the Requester's ephemeral port. If nothing shows up at all, remove the filter and look for ARP requests ("Who has 192.168.1.11?") without replies: then the PC's IP isn't set on that port.
