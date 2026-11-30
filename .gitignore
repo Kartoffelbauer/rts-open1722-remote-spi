@@ -10,3 +10,6 @@ docs/1722-2025.pdf
 
 # Dev container: written by initializeCommand (WSL host IP)
 .devcontainer/.openocd-host
+
+# Python
+__pycache__/
