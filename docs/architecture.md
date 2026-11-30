@@ -114,6 +114,7 @@ app/
   requester.conf / responder.conf
   boards/         per-role overlays for nucleo_f439zi
 lib/open1722/     git submodule, pinned commit
+tools/gbb_pc.py   stands in for either board on a PC (see debugging.md)
 ```
 
 The role is chosen at build time with `-DROLE=requester` or `-DROLE=responder`. From that, `app/CMakeLists.txt` adds `<role>.conf` and `boards/<board>_<role>.overlay`, and compiles `src/common/` plus `src/<role>/`. Open1722 is used header-only: its functions are `static inline`, so the build only adds `lib/open1722/include`.
