@@ -11,7 +11,7 @@ To view all logs (printk and more) that the responder or requester will make you
 2. Set *Connection Type* to Serial. Then on the Category navigate to Serial. Enter the following options:
 
     - Enter the COM port the board is connected to.
-    - Speed (baud): 115400
+    - Speed (baud): 115200
     - Data bits: 8
     - Stop bits: 1
     - Parity: None
