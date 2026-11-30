@@ -19,8 +19,8 @@ This review checks every design decision and every file in `app/`, `examples/`, 
 
 ## Open items
 
-1. **Responder source port (Annex J.4), task 5.** J.4 requires the source port of an IP AVTPDU to be an ephemeral port (RFC 6056) or an IANA-registered application-specific port, and its NOTE says it is never 17220 or 17221. The Responder therefore sends its responses from a second socket bound to port 0. The Requester's socket isn't connected, so it accepts a response from any source port. The Annex J sequence number counts per address and port pair (J.3.2), and that pair stays fixed for the response socket.
-2. **Test payload on the Display Bus, task 5.** The Requester sends a 9-byte test Write Request to the Display Bus every second (task 4). Once the Responder runs SPI transfers, these bytes reach the display as a real transfer.
+1. **Responder source port (Annex J.4): done in task 5.** J.4 requires the source port of an IP AVTPDU to be an ephemeral port (RFC 6056) or an IANA-registered application-specific port, and its NOTE says it is never 17220 or 17221. The Responder therefore sends its responses from a second socket bound to port 0. The Requester's socket isn't connected, so it accepts a response from any source port. The Annex J sequence number counts per address and port pair (J.3.2), and that pair stays fixed for the response socket.
+2. **Test payload on the Display Bus: done in task 5.** The 9-byte test Write Request of task 4 would have reached the display as a real transfer. Since task 5 the Requester reads the BME68x chip ID (a 1-byte Read Request on the Sensor Bus) once per second instead.
 3. **GBB SPI Controller, task 6.** ADR 0004 rests on the Zephyr v4.4.0 driver sources, not on a running build. The parts to prove first are the held-CS collection for `ls0xx`, deferred init with `device_init()`, and the blocks of at most 71 lines between the character framebuffer and `ls0xx`. If the approach doesn't work out, the fallback is hand-written BME68x and SHARP drivers on the Requester that build GBB Requests directly.
 4. **Examples wire MOSI to PA7.** The examples are only tests and stay as they are. The wiring note in [Architecture](architecture.md#wiring-responder) covers the switch to PB5.
 
@@ -48,7 +48,7 @@ This review checks every design decision and every file in `app/`, `examples/`, 
 | Exactly one GBB message per datagram; a second ACF message, ABB or trailing bytes are dropped | `gbb_parse()` | Project, deviates from Spec (rec.) | Annex M NOTE 2 says Listeners need to accept both GBB and ABB, and the spec's own read response example (Figure M.8) is ABB. Both boards only parse GBB, which is fine because each one only receives messages from the other ([Open1722 Notes](open1722-notes.md)). |
 | Requester sends from an ephemeral port | `requester/main.c` | Spec (J.4) | |
 | Responder listens on UDP 17221 | `protocol.h` | Spec (J.5) | Table 7 allows continuous or discrete encapsulation for NTSCF, and its NOTE makes discrete NTSCF the best-effort transport. Without a reservation (`sv`=0) the stream is best effort, and J.5 gives discrete encapsulation port 17221. |
-| Responder sends responses from a second socket on an ephemeral port | architecture.md (task 5) | Spec (J.4), Open | See [open item 1](#open-items). |
+| Responder sends responses from a second socket on an ephemeral port | `responder/main.c` | Spec (J.4) | See [open item 1](#open-items). |
 | A datagram is at most 1472 bytes, a GBB payload at most 1440 (`PROTOCOL_MAX_PAYLOAD`) | `protocol.h` | Project | `CONFIG_NET_IPV4_FRAGMENT` isn't enabled, so a datagram has to fit in one Ethernet frame: 1500 − 20 (IPv4) − 8 (UDP) = 1472, minus 32 header bytes. |
 | `GBB_MAX_PAYLOAD` = 2028 | `gbb.h` | Spec (field limit) | The limit of the ACF length field, kept as the codec limit. The link carries less. |
 
@@ -115,7 +115,7 @@ This review checks every design decision and every file in `app/`, `examples/`, 
 | `bme680` transfers | Zephyr `bme680` | HW | One CS window per register access. The largest read is the 23-byte calibration block, far below 1440. |
 | Full redraw of the Display Page every second | architecture.md | Project | Replaces the earlier changed-lines-only updates and their VCOM-only request. |
 | Button cycles the Display Pages | `requester/main.c`, task 7 | Project | The handler is a placeholder in the task 4 code. |
-| Green LED configured but unused | `requester/main.c` | Project (task 5) | Used once responses arrive. |
+| Green LED toggles on each successful response | `requester/main.c` | Project | |
 
 ## 6. Build, Kconfig and devicetree
 
@@ -143,7 +143,6 @@ This review checks every design decision and every file in `app/`, `examples/`, 
 | Dev container with the `openocd-remote` wrapper | `.devcontainer/` | Project (tooling) | Docker Desktop doesn't pass USB into the container. |
 | ADR 0002 (superseded) | `docs/adr/` | Optional | Kept as decision history. |
 | "Hardware change" progress note | [Project Plan](project-plan.md) | Optional | Repeats ADR 0003. |
-| Serial speed 115400 | [Debugging](debugging.md) | Optional | The board's console runs at 115200. 115400 is 0.17 % off, which a UART tolerates, and it works in practice. |
 
 ## 8. Tests
 
