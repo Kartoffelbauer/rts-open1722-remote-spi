@@ -1,6 +1,6 @@
 # Design Review: What the Specs Require
 
-This review checks every design decision and every file in `app/`, `examples/`, `docs/` and `.devcontainer/` for whether it is required. It reflects branch `Task-4` with the decisions of 2026-11-24: [ADR 0004](adr/0004-requester-runs-zephyr-drivers-on-a-gbb-spi-controller.md), port 17221 and the 1440-byte link limit. Each item is checked against:
+This review checks every design decision and every file in `app/`, `examples/`, `docs/` and `.devcontainer/` for whether it is required. It reflects `main` after task 5, including [ADR 0004](adr/0004-requester-runs-zephyr-drivers-on-a-gbb-spi-controller.md), port 17221 and the 1440-byte link limit. Each item is checked against:
 
 - **IEEE 1722-2025** (`docs/1722-2025.pdf`): §4.6, §9.2, §9.4.1, §9.4.14, Annex J (normative) and Annexes L, M, O (informative)
 - **The project goal**: the Requester uses the remote Peripherals as if they were wired to it, and the Responder only forwards SPI transfers ([README](../README.md), [ADR 0001](adr/0001-responder-is-a-dumb-byte-bus.md), ADR 0004), plus the tasks in the [Project Plan](project-plan.md)
@@ -19,10 +19,8 @@ This review checks every design decision and every file in `app/`, `examples/`, 
 
 ## Open items
 
-1. **Responder source port (Annex J.4): done in task 5.** J.4 requires the source port of an IP AVTPDU to be an ephemeral port (RFC 6056) or an IANA-registered application-specific port, and its NOTE says it is never 17220 or 17221. The Responder therefore sends its responses from a second socket bound to port 0. The Requester's socket isn't connected, so it accepts a response from any source port. The Annex J sequence number counts per address and port pair (J.3.2), and that pair stays fixed for the response socket.
-2. **Test payload on the Display Bus: done in task 5.** The 9-byte test Write Request of task 4 would have reached the display as a real transfer. Since task 5 the Requester reads the BME68x chip ID (a 1-byte Read Request on the Sensor Bus) once per second instead.
-3. **GBB SPI Controller, task 6.** ADR 0004 rests on the Zephyr v4.4.0 driver sources, not on a running build. The parts to prove first are the held-CS collection for `ls0xx`, deferred init with `device_init()`, and the blocks of at most 71 lines between the character framebuffer and `ls0xx`. If the approach doesn't work out, the fallback is hand-written BME68x and SHARP drivers on the Requester that build GBB Requests directly.
-4. **Examples wire MOSI to PA7.** The examples are only tests and stay as they are. The wiring note in [Architecture](architecture.md#wiring-responder) covers the switch to PB5.
+1. **GBB SPI Controller, task 6.** ADR 0004 rests on the Zephyr v4.4.0 driver sources, not on a running build. The parts to prove first are the held-CS collection for `ls0xx`, deferred init with `device_init()`, and the blocks of at most 71 lines between the character framebuffer and `ls0xx`. If the approach doesn't work out, the fallback is hand-written BME68x and SHARP drivers on the Requester that build GBB Requests directly.
+2. **Examples wire MOSI to PA7.** The examples are only tests and stay as they are. The wiring note in [Architecture](architecture.md#wiring-responder) covers the switch to PB5.
 
 ## Required, though it looks optional
 
@@ -48,7 +46,7 @@ This review checks every design decision and every file in `app/`, `examples/`, 
 | Exactly one GBB message per datagram; a second ACF message, ABB or trailing bytes are dropped | `gbb_parse()` | Project, deviates from Spec (rec.) | Annex M NOTE 2 says Listeners need to accept both GBB and ABB, and the spec's own read response example (Figure M.8) is ABB. Both boards only parse GBB, which is fine because each one only receives messages from the other ([Open1722 Notes](open1722-notes.md)). |
 | Requester sends from an ephemeral port | `requester/main.c` | Spec (J.4) | |
 | Responder listens on UDP 17221 | `protocol.h` | Spec (J.5) | Table 7 allows continuous or discrete encapsulation for NTSCF, and its NOTE makes discrete NTSCF the best-effort transport. Without a reservation (`sv`=0) the stream is best effort, and J.5 gives discrete encapsulation port 17221. |
-| Responder sends responses from a second socket on an ephemeral port | `responder/main.c` | Spec (J.4) | See [open item 1](#open-items). |
+| Responder sends responses from a second socket on an ephemeral port | `responder/main.c` | Spec (J.4) | J.4 requires the source port of an IP AVTPDU to be an ephemeral port (RFC 6056) or an IANA-registered application-specific port, and its NOTE says it is never 17220 or 17221. The Requester's socket isn't connected, so it accepts a response from any source port. The Annex J sequence number counts per address and port pair (J.3.2), and that pair stays fixed for the response socket. |
 | A datagram is at most 1472 bytes, a GBB payload at most 1440 (`PROTOCOL_MAX_PAYLOAD`) | `protocol.h` | Project | `CONFIG_NET_IPV4_FRAGMENT` isn't enabled, so a datagram has to fit in one Ethernet frame: 1500 − 20 (IPv4) − 8 (UDP) = 1472, minus 32 header bytes. |
 | `GBB_MAX_PAYLOAD` = 2028 | `gbb.h` | Spec (field limit) | The limit of the ACF length field, kept as the codec limit. The link carries less. |
 
@@ -97,7 +95,7 @@ This review checks every design decision and every file in `app/`, `examples/`, 
 | `err`=1 for a `read_size` over 1440 bytes | architecture.md | Project | The response has to fit in one datagram. |
 | `err`=1 for an SPI failure | architecture.md | Spec (§9.4.14.12) | |
 | Unparseable datagrams and responses (`rsp`=1) are dropped without an answer | `gbb_parse()`, `responder/main.c` | Project | There is no request to answer. "A read response is always generated for each read request" (Annex M.2.3) applies to parsed requests. |
-| Every request logged with its payload bytes | `responder/main.c` | Project (task 4) | Task 4's deliverable. Once the Link Stats page measures RTT, serial output in the request path can add to the time it measures. |
+| Every request and its response logged with their bytes | `responder/main.c` | Project (tasks 4 and 5) | Shows each transfer on the serial console. Once the Link Stats page measures RTT, serial output in the request path can add to the time it measures. |
 | Red LED after an SPI failure | `nucleo_f439zi_responder.overlay` | Project | Part of task 7. Cheap. |
 | Receive buffer of `PROTOCOL_MAX_DATAGRAM_LEN` = 1472 bytes | `responder/main.c` | Project | The largest datagram the link delivers. |
 
@@ -114,7 +112,7 @@ This review checks every design decision and every file in `app/`, `examples/`, 
 | Gas resistance | glossary | Project | Kept. Zephyr's `bme680` driver always runs the heater and measures gas. Its fetch polls the status register every millisecond until the measurement is done, so each fetch is a burst of 1-byte Read Requests. |
 | `bme680` transfers | Zephyr `bme680` | HW | One CS window per register access. The largest read is the 23-byte calibration block, far below 1440. |
 | Full redraw of the Display Page every second | architecture.md | Project | Replaces the earlier changed-lines-only updates and their VCOM-only request. |
-| Button cycles the Display Pages | `requester/main.c`, task 7 | Project | The handler is a placeholder in the task 4 code. |
+| Button cycles the Display Pages | `requester/main.c`, task 7 | Project | The handler is a placeholder until task 7. |
 | Green LED toggles on each successful response | `requester/main.c` | Project | |
 
 ## 6. Build, Kconfig and devicetree
@@ -139,7 +137,7 @@ This review checks every design decision and every file in `app/`, `examples/`, 
 |---|---|---|---|
 | `hello_world` and `air_quality` | `examples/` | Project (task 2) | The local test of both peripherals. `air_quality` covers everything `hello_world` does. |
 | `cookie_clicker` | `examples/cookie_clicker` | Optional | Only a test. |
-| The examples use PA7 (D11) for MOSI, the app uses PB5 | example overlays, architecture.md | Optional | See [open item 4](#open-items). |
+| The examples use PA7 (D11) for MOSI, the app uses PB5 | example overlays, architecture.md | Optional | See [open item 2](#open-items). |
 | Dev container with the `openocd-remote` wrapper | `.devcontainer/` | Project (tooling) | Docker Desktop doesn't pass USB into the container. |
 | ADR 0002 (superseded) | `docs/adr/` | Optional | Kept as decision history. |
 | "Hardware change" progress note | [Project Plan](project-plan.md) | Optional | Repeats ADR 0003. |
