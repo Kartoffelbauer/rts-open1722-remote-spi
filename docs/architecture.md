@@ -98,7 +98,7 @@ On the Requester, a timeout and a failed matching response both count as a **Fai
 |---|---|---|
 | Requester | Red (LD3) | On after a Failed Transaction, off again after the next successful one |
 | Requester | Green (LD1) | Toggles on every successful GBB Response |
-| Responder | Red (LD3) | On after a local SPI failure |
+| Responder | Red (LD3) | On after a local SPI failure, off again after the next successful transfer |
 
 ## Code layout
 
