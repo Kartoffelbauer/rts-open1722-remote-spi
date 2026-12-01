@@ -14,4 +14,5 @@ Back to the [project README](../README.md).
 - [Hardware](hardware.md): what you need to build the setup
 - [Project Plan](project-plan.md): tasks, dependencies and milestones
 - [Open1722 Notes](open1722-notes.md): GBB support in Open1722 and the spec facts we rely on
+- [Design Review](design-review.md): each design decision checked against the spec, the project goal and the hardware
 - [Decisions](adr/): architecture decision records

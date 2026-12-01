@@ -79,6 +79,7 @@ west flash -d build/responder
 | [Troubleshooting](docs/troubleshooting.md) | Toolchain checks and common errors |
 | [Debugging](docs/debugging.md) | Serial logs and network traffic with one board and a PC |
 | [Open1722 Notes](docs/open1722-notes.md) | GBB support, fixed bugs, spec field summary |
+| [Design Review](docs/design-review.md) | Design decisions checked against spec, goal and hardware |
 | [Decisions](docs/adr/) | Architecture decision records |
 | [Glossary](GLOSSARY.md) | Project terminology |
 
