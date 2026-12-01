@@ -8,7 +8,7 @@
 | 3 | **Network test:** Ethernet + static IPs, UDP echo A ↔ B | ✅ |
 | 4a | **Core tests:** ztest suite on `native_sim` for the GBB framing and parsing API in `common/gbb.h` (Write/Read Request build, Response parse, `transaction_num` matching, malformed datagrams) | ✅ |
 | 4 | **GBB message:** implement `common/gbb.c` against the 4a tests, Board A sends a GBB Write Request built with it, Board B parses it and logs the bytes | ✅ |
-| 5 | **Responder:** Byte Bus table (`byte_bus_id` → `spi_config` incl. CS polarity and bit order), run the SPI transfer, send GBB Response from an ephemeral port, `err`=1 on failure | 🟡 |
+| 5 | **Responder:** Byte Bus table (`byte_bus_id` → `spi_config` incl. CS polarity and bit order), run the SPI transfer, send GBB Response from an ephemeral port, `err`=1 on failure | ✅ |
 | 6 | **Milestone 1:** GBB SPI Controller on Board A, Zephyr's `bme680` driver reads the BME68x chip ID (`0x61`) remotely | ⬜ |
 | 7 | **Milestone 2:** Board A polls the BME68x every second through Zephyr's sensor API and shows it on the remote display (`ls0xx` and the character framebuffer, blocks of at most 71 lines), button cycles Display Pages, status LEDs, Link Stats page | ⬜ |
 | 8 | **Finalisation:** docs, demo, cleanup | ⬜ |
