@@ -39,7 +39,7 @@ nmcli con down gbb-test
 python3 tools/gbb_pc.py requester
 ```
 
-It sends one request per test case and checks the answer: the BME68x chip ID read, a display clear, and requests the Responder has to refuse with `err`=1 (unknown Byte Bus, `read_size` 0 or over 1440, empty Write Request, `ms`=1) or drop (a GBB Response, a non-GBB datagram). Each line shows PASS or FAIL with the response, and the board logs each request and its response. With the BME68x wired up, the chip ID read returns `61`. Without it, the read still succeeds but returns whatever MISO floats to, usually `00` or `ff`.
+It sends one request per test case and checks the answer: the BME68x chip ID read, a display clear, and requests the Responder has to refuse with `err`=1 (unknown Byte Bus, `read_size` 0 or over 1440, empty Write Request, `ms`=1) or drop (a GBB Response, a non-GBB datagram). Each line shows PASS or FAIL with the response, and the board logs each request and its response. The chip ID case also checks that the payload is `61`. SPI has no acknowledge, so without the BME68x the Responder still answers `err`=0 with whatever MISO floats to, usually `00` or `ff`, and only the payload check catches it: that case FAILs with the byte it got.
 
 ### Requester
 

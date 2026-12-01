@@ -60,17 +60,20 @@ def describe(m):
             f"payload [{m['payload'].hex(' ')}]")
 
 
-# (name, datagram, expected: "ok" = response with err=0, "err" = err=1, "none" = no response)
+# (name, datagram, expected: "ok" = response with err=0, "err" = err=1, "none" = no response,
+#  payload the response must carry, or None to skip the check)
+# SPI has no acknowledge: with nothing on the bus the read still succeeds (err=0) and
+# returns whatever MISO floats to, so only the payload shows the Peripheral answered.
 CASES = [
-    ("BME68x chip ID read (expect 61)", build(1, 1, 0, size=1, payload=b"\xd0"), "ok"),
-    ("Display clear (screen goes white)", build(2, 2, 1, payload=b"\x04\x00"), "ok"),
-    ("Unknown Byte Bus 5", build(3, 5, 1, payload=b"\x00"), "err"),
-    ("Read Request with read_size 0", build(4, 1, 0, size=0, payload=b"\xd0"), "err"),
-    ("Read Request over 1440 bytes", build(5, 1, 0, size=1441, payload=b"\xd0"), "err"),
-    ("Empty Write Request", build(6, 2, 1), "err"),
-    ("Segmented request (ms=1)", build(7, 2, 1, ms=1, payload=b"\x00"), "err"),
-    ("GBB Response (dropped)", build(8, 1, 0, rsp=1, payload=b"\x61"), "none"),
-    ("Not GBB at all (dropped)", b"\xde\xad\xbe\xef", "none"),
+    ("BME68x chip ID read (expect 61)", build(1, 1, 0, size=1, payload=b"\xd0"), "ok", b"\x61"),
+    ("Display clear (screen goes white)", build(2, 2, 1, payload=b"\x04\x00"), "ok", b""),
+    ("Unknown Byte Bus 5", build(3, 5, 1, payload=b"\x00"), "err", None),
+    ("Read Request with read_size 0", build(4, 1, 0, size=0, payload=b"\xd0"), "err", None),
+    ("Read Request over 1440 bytes", build(5, 1, 0, size=1441, payload=b"\xd0"), "err", None),
+    ("Empty Write Request", build(6, 2, 1), "err", None),
+    ("Segmented request (ms=1)", build(7, 2, 1, ms=1, payload=b"\x00"), "err", None),
+    ("GBB Response (dropped)", build(8, 1, 0, rsp=1, payload=b"\x61"), "none", None),
+    ("Not GBB at all (dropped)", b"\xde\xad\xbe\xef", "none", None),
 ]
 
 
@@ -78,7 +81,7 @@ def run_requester(ip):
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.settimeout(0.5)
     passed = 0
-    for i, (name, datagram, expected) in enumerate(CASES):
+    for name, datagram, expected, want_payload in CASES:
         sock.sendto(datagram, (ip, PORT))
         try:
             data, src = sock.recvfrom(2048)
@@ -86,8 +89,11 @@ def run_requester(ip):
             got = "bad" if m is None else ("err" if m["err"] else "ok")
             detail = f"from port {src[1]}: " + (describe(m) if m else data.hex(" "))
         except socket.timeout:
-            got, detail = "none", "no response"
+            m, got, detail = None, "none", "no response"
         ok = got == expected
+        if ok and want_payload is not None and m["payload"] != want_payload:
+            ok = False
+            got += f" with payload [{m['payload'].hex(' ')}] instead of [{want_payload.hex(' ')}]"
         passed += ok
         print(f"{'PASS' if ok else 'FAIL'}  {name}: expected {expected}, got {got}\n      {detail}")
     print(f"\n{passed}/{len(CASES)} passed")
