@@ -121,6 +121,8 @@ The role is chosen at build time with `-DROLE=requester` or `-DROLE=responder`. 
 
 ## Wiring (Responder)
 
+<img width="50%" alt="rts" src="https://github.com/user-attachments/assets/0661d5a4-3b88-4e02-888e-b6e6e7532852" />
+
 | Signal | MCU pin | Nucleo header | Peripheral pin |
 |---|---|---|---|
 | SPI1 SCK | PA5 | D13 | BME68x SCL/SCK, display CLK |
