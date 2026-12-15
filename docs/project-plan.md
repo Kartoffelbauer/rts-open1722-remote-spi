@@ -9,8 +9,8 @@
 | 4a | **Core tests:** ztest suite on `native_sim` for the GBB framing and parsing API in `common/gbb.h` (Write/Read Request build, Response parse, `transaction_num` matching, malformed datagrams) | ✅ |
 | 4 | **GBB message:** implement `common/gbb.c` against the 4a tests, Board A sends a GBB Write Request built with it, Board B parses it and logs the bytes | ✅ |
 | 5 | **Responder:** Byte Bus table (`byte_bus_id` → `spi_config` incl. CS polarity and bit order), run the SPI transfer, send GBB Response from an ephemeral port, `err`=1 on failure | ✅ |
-| 6 | **Milestone 1:** GBB SPI Controller on Board A, Zephyr's `bme680` driver reads the BME68x chip ID (`0x61`) remotely | ⬜ |
-| 7 | **Milestone 2:** Board A polls the BME68x every second through Zephyr's sensor API and shows it on the remote display (`ls0xx` and the character framebuffer, blocks of at most 71 lines), button cycles Display Pages, status LEDs, Link Stats page | ⬜ |
+| 6 | **Milestone 1:** GBB SPI Controller on Board A, Zephyr's `bme680` driver reads the BME68x chip ID (`0x61`) remotely | 🟡 |
+| 7 | **Milestone 2:** Board A polls the BME68x every second through Zephyr's sensor API and shows it on the remote display (`ls0xx` and the character framebuffer, blocks of at most 71 lines), button cycles Display Pages, status LEDs, Link Stats page | 🟡 |
 | 8 | **Finalisation:** docs, demo, cleanup | ⬜ |
 | 9 | **Upstream PR:** fix `Avtp_Gbb_GetPayloadLength()` in Open1722 (see [Open1722 Notes](open1722-notes.md)) | ✅ |
 
@@ -48,6 +48,7 @@ flowchart LR
 - **Task 3:** the Requester pings the Responder once per second over UDP and logs the round-trip time; the Responder echoes. LEDs show link OK / error. Testing with one board and a PC is in [Debugging](debugging.md).
 - **Task 4:** tested with one board and a PC in both roles, see [Debugging](debugging.md).
 - **Task 5:** the Responder runs each request on its Byte Bus and answers it. The Requester reads the BME68x chip ID once per second as a test, matches the response and drives the LEDs. [`tools/gbb_pc.py`](../tools/gbb_pc.py) stands in for either board on a PC.
+- **Tasks 6 and 7:** the Requester reads the BME68x every second through Zephyr's `bme680` driver and shows temperature, humidity, pressure and gas resistance on the remote display. Tested on `native_sim` against the simulated Peripherals in [`tools/gbb_pc.py`](../tools/gbb_pc.py), not on the boards yet. Still open: Display Pages with the button, and the Link Stats page.
 - **Task 9:** PR to COVESA/Open1722 is merged.
 
 ## Related
