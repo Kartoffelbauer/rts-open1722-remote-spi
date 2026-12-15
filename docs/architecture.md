@@ -36,9 +36,10 @@ A Zephyr SPI controller driver on the Requester. In the Requester's devicetree, 
 - One CS window becomes one GBB Request. A transfer that only transmits becomes a Write Request. A transfer that transmits and then receives becomes a Read Request: the transmitted bytes are the payload, and the bytes received after them set `read_size`. Receive buffers over the transmit part get no data, because Annex O doesn't transfer those bytes.
 - A transfer with `SPI_HOLD_ON_CS` keeps the CS window open. The controller collects the bytes and sends them as one Write Request when the driver releases the bus. `ls0xx` sends each display update this way: the mode byte, one transfer per line, then the trailer.
 - A CS window over 1440 bytes (see [Protocol](#protocol)) is refused with `-EMSGSIZE`. GBB segmentation isn't implemented.
-- Transfers from several threads (the `ls0xx` VCOM thread and the main thread) go out one at a time.
+- Transfers from several threads (the `ls0xx` VCOM thread and the main thread) go out one at a time, and a held CS window belongs to the thread that opened it.
+- The network exchange runs in its own thread, because the VCOM thread's 512-byte stack is too small for the network stack.
 - The drivers' own SPI settings (`spi_config`: mode, bit order, CS polarity, frequency) don't travel in GBB. The Responder's Byte Bus table holds the settings used on the wire.
-- The BME68x and display nodes are marked `zephyr,deferred-init`, because both drivers talk to their Peripheral during init. The Requester initializes them with `device_init()` once the Responder answers.
+- The BME68x and display nodes are marked `zephyr,deferred-init`, because both drivers talk to their Peripheral during init. The Requester initializes them with `device_init()` once its socket is open. If the Responder doesn't answer yet, or the BME68x loses power later, the Requester runs the `bme680` driver's power-up again every second until it works.
 - The Requester's own SPI1 is disabled, because its default MOSI pin PA7 carries the Ethernet RMII CRS_DV signal.
 
 ## Byte Buses
@@ -90,7 +91,7 @@ UDP → Annex J header (4) → NTSCF v0 header (12) → GBB header (16) → payl
 | Valid GBB Request that can't be executed: unknown Byte Bus, `read_size` of 0 bytes or more than 1440 bytes, empty Write Request, segmented request (`ms`=1 or `segment_num`≠0), SPI failure | GBB Response with `err`=1 |
 | Datagram that doesn't parse: too short, not NTSCF v0 with exactly one GBB message, `rsp`=1 | Drop and log, no response |
 
-On the Requester, a timeout and a failed matching response both count as a **Failed Transaction**, and the SPI transfer that caused it returns an error to its driver.
+On the Requester, a timeout and a failed matching response both count as a **Failed Transaction**, and the SPI transfer that caused it returns an error to its driver. `ls0xx` ignores errors from releasing the bus, which is when a display update is sent, so a lost block only shows up in the log and on the red LED.
 
 ## Status LEDs
 
@@ -107,7 +108,8 @@ One Zephyr app. The shared core is used by both roles, and each role has its own
 ```
 app/
   src/common/     GBB framing/parsing (gbb.h), UDP transport, protocol constants
-  src/requester/  main, GBB SPI Controller, Display Pages
+  src/requester/  main, GBB SPI Controller, transaction (one request and its response),
+                  display_blocks (splits frames for ls0xx)
   src/responder/  main, Byte Bus table (byte_bus_id → spi_config incl. CS)
   dts/bindings/   devicetree binding of the GBB SPI Controller
   tests/common/   ztest suite for gbb.h on native_sim
@@ -148,7 +150,7 @@ sequenceDiagram
     participant S as BME68x
     participant O as SHARP Display
 
-    Note over A,B: Startup: the Requester retries every 1 s until the Responder answers, then initializes<br/>the bme680 driver (chip ID, calibration data) and the ls0xx driver (clear screen).
+    Note over A,B: Startup: the Requester initializes the bme680 driver (chip ID, calibration data) and the<br/>ls0xx driver (clear screen). It retries the bme680 every 1 s until the Responder answers.
     loop Every 1 s
         A->>B: Write Request (Byte Bus 1: start a forced measurement)
         B->>S: SPI transfer (one CS assertion)

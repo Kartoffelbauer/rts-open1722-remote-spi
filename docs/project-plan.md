@@ -48,6 +48,7 @@ flowchart LR
 - **Task 3:** the Requester pings the Responder once per second over UDP and logs the round-trip time; the Responder echoes. LEDs show link OK / error. Testing with one board and a PC is in [Debugging](debugging.md).
 - **Task 4:** tested with one board and a PC in both roles, see [Debugging](debugging.md).
 - **Task 5:** the Responder runs each request on its Byte Bus and answers it. The Requester reads the BME68x chip ID once per second as a test, matches the response and drives the LEDs. [`tools/gbb_pc.py`](../tools/gbb_pc.py) stands in for either board on a PC.
+- **Tasks 6 and 7:** the Requester reads the BME68x every second through Zephyr's `bme680` driver and shows temperature, humidity, pressure and gas resistance on the remote display. Tested on `native_sim` against the simulated Peripherals in [`tools/gbb_pc.py`](../tools/gbb_pc.py), not on the boards yet. Still open: Display Pages with the button, and the Link Stats page.
 - **Task 9:** PR to COVESA/Open1722 is merged.
 
 ## Related

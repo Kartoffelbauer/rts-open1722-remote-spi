@@ -1,0 +1,11 @@
+title: GBB SPI Controller
+
+description: |
+  SPI controller whose transfers take place on the Responder: each chip select
+  window is sent as one GBB Request (see docs/architecture.md). The reg of a
+  child node is its byte_bus_id. The SPI settings used on the wire come from the
+  Responder's Byte Bus table, so spi-max-frequency only satisfies the binding.
+
+compatible: "rts,gbb-spi"
+
+include: spi-controller.yaml

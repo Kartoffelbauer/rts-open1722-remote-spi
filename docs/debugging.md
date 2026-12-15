@@ -47,7 +47,9 @@ It sends one request per test case and checks the answer: the BME68x chip ID rea
 python3 tools/gbb_pc.py responder
 ```
 
-It answers each request with `err`=0, and each read with `0x61` bytes. The Requester logs `Read Request N: chip ID 0x61, RTT ... us` once per second and toggles the green LED. Stop the script with Ctrl-C to see the timeout: the Requester logs `no response within 100 ms` and the red LED turns on.
+It simulates the BME68x and the display. The Requester logs the measurement once per second (always the same made-up values: `T: 22.50 C, H: 47.47 %, P: 97.91 kPa, G: 250528 Ohm`) and the green LED flickers with each response. The script draws the display in the terminal whenever its content changes; `-v` also prints each request.
+
+Stop the script with Ctrl-C to see the timeout: the Requester logs `no response to request N within 100 ms` and `BME68x not readable, trying again`, and the red LED turns on. Start the script again and the Requester recovers by itself. The simulated sensor starts in its power-on state, so this also tests the recovery after a power loss.
 
 ## Wireshark
 
