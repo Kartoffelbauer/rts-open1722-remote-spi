@@ -2,16 +2,13 @@
 
 | Item | Amount |
 |---|---|
-| NUCLEO-F439ZI | 2 (already owned) |
+| NUCLEO-F439ZI | 2 |
 | Adafruit SHARP Memory Display 1.3" (LS013B7DH05, 144×168, monochrome) | 1 |
-| BME68x breakout (BME680 or BME688), SPI-capable | 1 |
-| Breadboard | 1 |
+| BME68x | 1 |
 | Ethernet cable | 1 |
 | USB cables for the boards (power, flashing, serial) | 2 |
-| Jumper wires (F-M, F-F, M-M) | a bunch |
-| Optional: USB-C to Ethernet adapter | 1 |
-
-Double the amount would be nice for sub-group testing.
+| Jumper wires (F-M) | 11 |
+| Y-Connector | 2 |
 
 ## Where it connects
 
