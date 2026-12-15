@@ -123,13 +123,17 @@ The role is chosen at build time with `-DROLE=requester` or `-DROLE=responder`. 
 
 <img width="50%" alt="rts" src="https://github.com/user-attachments/assets/0661d5a4-3b88-4e02-888e-b6e6e7532852" />
 
-| Signal | MCU pin | Nucleo header | Peripheral pin |
+| Signal | BME68x pin | Display pin | Nucleo-144 |
 |---|---|---|---|
-| SPI1 SCK | PA5 | D13 | BME68x SCL/SCK, display CLK |
-| SPI1 MISO | PA6 | D12 | BME68x SDO (the display has no MISO) |
-| SPI1 MOSI | **PB5** | D22 (ZIO) | BME68x SDA/SDI, display DI |
-| CS display | PD14 | D10 | display CS (active-high) |
-| CS BME68x | PD15 | D9 | BME68x CS (active-low) |
+| Ground | GND | GND | GND |
+| 3.3 V | VCC | - | 3.3 V |
+| 5 V | - | VIN | 5 V |
+| SPI Clock | SCK/SCL | SCK | D13 or PA5 |
+| SPI data: MCU to peripherals | SDA/SOD | MOSI | PB5 |
+| SPI data: peripherals to MCU | SOC | - | D12 or PA6 |
+| CS BME68x | CS (active-high) | - | D9 or PD15 |
+| CS Display | - | CS (active-low) | D10 or PD14 |
+
 
 The chip selects match the standalone [`air_quality`](../examples/air_quality) example, so the same wiring works for both. Only MOSI differs: the examples use the board's default PA7 (D11), but the app uses PB5, because PA7 carries the Ethernet RMII CRS_DV signal. Move the MOSI wire from D11 to PB5 when switching from an example to the app, and check the header position of PB5 against the NUCLEO-144 user manual (UM1974) before wiring.
 
