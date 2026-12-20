@@ -6,7 +6,7 @@ Candidate pull requests to the [Open1722](https://github.com/COVESA/Open1722) li
 |---|---|---|---|---|
 | 1 | [Read size in bytes](#1-read-size-in-bytes) | `acf/Gbb.h`, `acf/Abb.h` | `gbb_read_size_bytes()` | [PR open](https://github.com/COVESA/Open1722/pull/239) - Tristan |
 | 2 | [Const payload pointers](#2-const-payload-pointers) | all format headers | `write_datagram()` | [PR open](https://github.com/COVESA/Open1722/pull/240) - Tristan |
-| 3 | [Byte bus length limits](#3-byte-bus-length-limits) | `acf/Gbb.h`, `acf/Abb.h` | `GBB_MAX_PAYLOAD`, `datagram_len()` | Not Started |
+| 3 | [Byte bus length limits](#3-byte-bus-length-limits) | `acf/Gbb.h`, `acf/Abb.h` | `GBB_MAX_PAYLOAD`, `datagram_len()` | WIP - Tristan |
 | 4 | [Annex J port constants](#4-annex-j-port-constants) | `Udp.h` | `PROTOCOL_UDP_PORT` | Not Started |
 | 5 | [StreamID from MAC address and UniqueID](#5-streamid-from-mac-address-and-uniqueid) | `Utils.h` | `transport_stream_id()` | Not Started |
 | 6 | [Byte-exact GBB tests](#6-byte-exact-gbb-tests) | `unit/test-gbb.c` | `app/tests/common/src/test_data.c` | Not Started |
