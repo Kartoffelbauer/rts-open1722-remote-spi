@@ -5,7 +5,7 @@ Candidate pull requests to the [Open1722](https://github.com/COVESA/Open1722) li
 | # | Candidate | Upstream file | Source in this repo | Status |
 |---|---|---|---|---|
 | 1 | [Read size in bytes](#1-read-size-in-bytes) | `acf/Gbb.h`, `acf/Abb.h` | `gbb_read_size_bytes()` | PR open - Tristan |
-| 2 | [Const payload pointers](#2-const-payload-pointers) | all format headers | `write_datagram()` | WIP - Tristan |
+| 2 | [Const payload pointers](#2-const-payload-pointers) | all format headers | `write_datagram()` | PR open - Tristan |
 | 3 | [Byte bus length limits](#3-byte-bus-length-limits) | `acf/Gbb.h`, `acf/Abb.h` | `GBB_MAX_PAYLOAD`, `datagram_len()` | Not Started |
 | 4 | [Annex J port constants](#4-annex-j-port-constants) | `Udp.h` | `PROTOCOL_UDP_PORT` | Not Started |
 | 5 | [StreamID from MAC address and UniqueID](#5-streamid-from-mac-address-and-uniqueid) | `Utils.h` | `transport_stream_id()` | Not Started |
