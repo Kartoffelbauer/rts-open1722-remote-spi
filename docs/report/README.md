@@ -28,7 +28,7 @@ toolbox run -c latex sudo dnf install -y latexmk biber \
 Build:
 
 ```bash
-cd report
+cd docs/report
 toolbox run -c latex latexmk
 ```
 
@@ -48,7 +48,7 @@ Open the MiKTeX Console once and allow it to install missing packages automatica
 Build:
 
 ```powershell
-cd report
+cd docs/report
 latexmk
 ```
 
