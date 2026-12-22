@@ -1,0 +1,54 @@
+% One demo cycle (every second): measure, read the values, draw the page.
+\begin{tikzpicture}[
+    head/.style={draw, rounded corners=2pt, fill=blue!8, font=\small\bfseries,
+                 minimum width=2.2cm, minimum height=0.7cm},
+    dev/.style={head, fill=orange!15},
+    life/.style={gray, dashed},
+    req/.style={-{Stealth}, thick},
+    rsp/.style={-{Stealth}, thick, dashed},
+    spi/.style={{Stealth}-{Stealth}, thin},
+    lbl/.style={font=\footnotesize},
+    frame/.style={draw, gray, rounded corners=2pt},
+    tag/.style={font=\footnotesize\itshape, gray!70!black, anchor=north west},
+  ]
+  % x positions of the four lifelines
+  \def\xa{0} \def\xb{6} \def\xs{9.3} \def\xd{12.3}
+
+  \node[head] at (\xa,0) {Requester};
+  \node[head] at (\xb,0) {Responder};
+  \node[dev]  at (\xs,0) {BME68x};
+  \node[dev]  at (\xd,0) {Display};
+  \foreach \x in {\xa,\xb,\xs,\xd} \draw[life] (\x,-0.35) -- (\x,-8.1);
+
+  % 1: start a measurement (Sensor Bus)
+  \draw[req] (\xa,-1.0) -- node[lbl, above] {Write Request: start measurement} (\xb,-1.0);
+  \draw[spi] (\xb,-1.2) -- (\xs,-1.2);
+  \draw[rsp] (\xb,-1.45) -- node[lbl, below] {Response} (\xa,-1.45);
+
+  % 2: poll the status register
+  \draw[frame] (-0.4,-2.05) rectangle (\xs+0.4,-4.0);
+  \node[tag] at (0.05,-2.05) {repeat until the measurement is done};
+  \draw[req] (\xa,-3.05) -- node[lbl, above] {Read Request: status} (\xb,-3.05);
+  \draw[spi] (\xb,-3.25) -- (\xs,-3.25);
+  \draw[rsp] (\xb,-3.5) -- node[lbl, below] {Response: status} (\xa,-3.5);
+
+  % 3: read the measured values
+  \draw[req] (\xa,-4.6) -- node[lbl, above] {Read Request: measured values} (\xb,-4.6);
+  \draw[spi] (\xb,-4.8) -- (\xs,-4.8);
+  \draw[rsp] (\xb,-5.05) -- node[lbl, below] {Response: values} (\xa,-5.05);
+
+  % 4: draw the page (Display Bus)
+  \draw[frame] (-0.4,-5.8) rectangle (\xd+0.4,-7.75);
+  \node[tag] at (0.05,-5.8) {for each block of the page};
+  \draw[req] (\xa,-6.8) -- node[lbl, above] {Write Request: display lines} (\xb,-6.8);
+  \draw[req, thin] (\xb,-7.0) -- (\xd,-7.0);
+  \draw[rsp] (\xb,-7.25) -- node[lbl, below] {Response} (\xa,-7.25);
+
+  % Bus labels on the right
+  \draw[decorate, decoration={brace, amplitude=4pt}]
+    (\xd+0.55,-0.8) -- (\xd+0.55,-5.4);
+  \node[lbl, right] at (\xd+0.65,-3.1) {Sensor Bus};
+  \draw[decorate, decoration={brace, amplitude=4pt}]
+    (\xd+0.55,-5.8) -- (\xd+0.55,-7.75);
+  \node[lbl, right] at (\xd+0.65,-6.77) {Display Bus};
+\end{tikzpicture}

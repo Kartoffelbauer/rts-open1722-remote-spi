@@ -1,0 +1,23 @@
+% Layout of one UDP datagram. Not to scale: the payload is much larger.
+\begin{tikzpicture}[
+    field/.style={draw, minimum height=1cm, align=center, font=\footnotesize,
+                  inner sep=2pt},
+    net/.style={field, fill=gray!15},
+    avtp/.style={field, fill=blue!15},
+    data/.style={field, fill=orange!15},
+  ]
+  \node[net,  minimum width=1.5cm]                    (ip)   {IPv4\\20};
+  \node[net,  minimum width=1.3cm, right=0pt of ip]   (udp)  {UDP\\8};
+  \node[avtp, minimum width=1.6cm, right=0pt of udp]  (j)    {Annex J\\4};
+  \node[avtp, minimum width=1.6cm, right=0pt of j]    (nt)   {NTSCF\\12};
+  \node[avtp, minimum width=1.6cm, right=0pt of nt]   (gbb)  {GBB\\16};
+  \node[data, minimum width=4.2cm, right=0pt of gbb]  (pay)  {Payload\\up to 1440};
+  \node[data, minimum width=1.2cm, right=0pt of pay]  (pad)  {Pad\\0--3};
+
+  \draw[decorate, decoration={brace, amplitude=5pt, raise=2pt}]
+    (j.north west) -- node[above=7pt, font=\footnotesize]
+    {UDP payload: at most 1472 bytes} (pad.north east);
+  \draw[decorate, decoration={brace, amplitude=5pt, mirror, raise=2pt}]
+    (j.south west) -- node[below=7pt, font=\footnotesize]
+    {IEEE 1722 headers: 32 bytes} (gbb.south east);
+\end{tikzpicture}

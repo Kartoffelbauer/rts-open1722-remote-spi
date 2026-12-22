@@ -1,0 +1,48 @@
+% Software on both boards. Colors: our code, Zephyr, Open1722, hardware.
+% Requester: top to bottom. Responder: bottom to top.
+\begin{tikzpicture}[
+    layer/.style={draw, rounded corners=2pt, align=center, font=\small,
+                  minimum width=5.2cm, minimum height=0.75cm},
+    ours/.style={layer, fill=blue!15},
+    zephyr/.style={layer, fill=gray!15},
+    lib/.style={layer, fill=green!15},
+    hw/.style={layer, fill=orange!15},
+    title/.style={font=\bfseries},
+    flow/.style={-{Stealth}, very thick, gray!60},
+    key/.style={draw, minimum width=0.4cm, minimum height=0.3cm},
+  ]
+  % Requester, top to bottom
+  \node[ours]                     (a1) {Application: Display Pages, button};
+  \node[zephyr, below=1.5mm of a1] (a2) {Zephyr drivers: \texttt{bme680}, \texttt{ls0xx}};
+  \node[ours, below=1.5mm of a2, font=\small\bfseries] (a3) {GBB SPI Controller};
+  \node[ours, below=1.5mm of a3]   (a4) {Transactions: matching, timeout};
+  \node[ours, below=1.5mm of a4]   (a5) {Build and read GBB messages};
+  \node[lib, below=1.5mm of a5]    (a6) {Open1722};
+  \node[zephyr, below=1.5mm of a6] (a7) {Network stack (UDP/IP)};
+  \node[title, above=2mm of a1] (ta) {Requester};
+
+  % Responder, bottom to top
+  \node[zephyr, right=2.6cm of a7]  (b1) {Network stack (UDP/IP)};
+  \node[lib, above=1.5mm of b1]     (b2) {Open1722};
+  \node[ours, above=1.5mm of b2]    (b3) {Build and read GBB messages};
+  \node[ours, above=1.5mm of b3]    (b4) {Request handling, Byte Bus table};
+  \node[zephyr, above=1.5mm of b4]  (b5) {Zephyr SPI driver};
+  \node[hw, above=4mm of b5]        (b6) {BME68x and SHARP display};
+  \node[title] at (ta -| b6) {Responder};
+
+  % Data flow
+  \draw[flow] ([xshift=-3mm]a1.west) -- ([xshift=-3mm]a7.west);
+  \draw[flow] ([xshift=3mm]b1.east) -- ([xshift=3mm]b6.east);
+  \draw[thick] (b5) -- node[right, font=\footnotesize] {SPI wires} (b6);
+  \draw[thick, {Stealth}-{Stealth}] (a7) -- node[above, font=\footnotesize] {Ethernet} (b1);
+
+  % Legend
+  \node[key, fill=blue!15, below=6mm of a7.south west, anchor=north west] (k1) {};
+  \node[right=1mm of k1, font=\footnotesize] (t1) {our code};
+  \node[key, fill=gray!15, right=4mm of t1] (k2) {};
+  \node[right=1mm of k2, font=\footnotesize] (t2) {Zephyr};
+  \node[key, fill=green!15, right=4mm of t2] (k3) {};
+  \node[right=1mm of k3, font=\footnotesize] (t3) {Open1722 library};
+  \node[key, fill=orange!15, right=4mm of t3] (k4) {};
+  \node[right=1mm of k4, font=\footnotesize] {hardware};
+\end{tikzpicture}
