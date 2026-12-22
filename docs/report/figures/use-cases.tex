@@ -1,0 +1,33 @@
+% General idea behind the use cases: one central computer, simple nodes
+% close to the devices, long network cables, short SPI wires.
+\begin{tikzpicture}[
+    central/.style={draw, rounded corners, fill=blue!8, align=center,
+                    minimum width=3cm, minimum height=2.4cm, font=\small},
+    remote/.style={draw, rounded corners, fill=blue!4, align=center,
+                 minimum width=2.2cm, minimum height=0.9cm, font=\small},
+    device/.style={draw, rounded corners, fill=orange!15, align=center,
+                   minimum width=2.6cm, minimum height=0.8cm, font=\small},
+    net/.style={thick},
+    spi/.style={thick},
+    note/.style={font=\footnotesize\itshape},
+  ]
+  \node[central] (cpu) {\textbf{Central}\\ \textbf{computer}\\[2pt]
+                        \footnotesize all device logic};
+
+  \node[remote, right=3.2cm of cpu, yshift=1.7cm] (n1) {Simple node};
+  \node[remote, right=3.2cm of cpu]               (n2) {Simple node};
+  \node[remote, right=3.2cm of cpu, yshift=-1.7cm] (n3) {Simple node};
+
+  \node[device, right=1.2cm of n1] (d1) {Temperature sensor};
+  \node[device, right=1.2cm of n2] (d2) {Display};
+  \node[device, right=1.2cm of n3] (d3) {Air quality sensor};
+
+  \foreach \x in {n1, n2, n3} \draw[net] (cpu.east) -- (\x.west);
+  \draw[spi] (n1) -- (d1);
+  \draw[spi] (n2) -- (d2);
+  \draw[spi] (n3) -- (d3);
+
+  % What the two kinds of lines are
+  \node[note, below=0.25cm of n3, xshift=-2.6cm] {Ethernet: long cables};
+  \node[note, below=0.25cm of n3, xshift=2.4cm]  {SPI: short wires};
+\end{tikzpicture}

@@ -1,10 +1,64 @@
 \section{Where It Could Be Used}
 \label{sec:use-cases}
-% About 1 page. No subsections.
-% Guide: "Where could the things you built be used? ... if it were
-% totally bug-free & feature-complete."
-% - Cars: many small control units are replaced by a few central computers
-%   (zonal architecture). Sensors and displays stay where they are; their
-%   bus is sent over the car's Ethernet. Fewer cables, simpler sensor nodes.
-% - Other fields: factories and robots, test benches that reach real
-%   hardware over the network, remote labs.
+
+Our prototype is a demo with two boards on a desk.
+If it were complete and free of bugs,
+the same approach could be used in many places.
+\Cref{fig:use-cases} shows the general setup.
+One central computer holds all the logic.
+Simple nodes sit close to the sensors and displays
+and only forward bytes between the network and their SPI wires.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/use-cases}
+  \caption{The general setup behind all use cases:
+    one central computer and simple nodes close to the devices.}
+  \label{fig:use-cases}
+\end{figure}
+
+This has three main advantages.
+First, SPI is made for short wires on a circuit board,
+usually less than a meter.
+An Ethernet cable can be up to \qty{100}{\metre} long.
+Second, the nodes stay cheap
+and rarely need a software update.
+Third, all logic is in one place.
+To fix a bug or add a feature,
+only the software on the central computer changes.
+The following three examples show where this helps most.
+
+\paragraph{Cars.}
+A modern car has around a hundred small control units
+and several kilometers of cables.
+Carmakers are moving to a new design with a few central computers
+and one simple node per area of the car, for example the front or the doors.
+Sensors and displays stay where they are,
+and their data travels over the car's Ethernet network.
+IEEE~1722 is already used in cars to send audio and video.
+A sensor bus over IEEE~1722 fits into the same network.
+
+\paragraph{Smart home.}
+A smart home has sensors in many rooms,
+for example for temperature, air quality or light.
+There are also small displays on the walls.
+With our approach, each room only needs a simple node.
+The home server reads all sensors and draws all displays.
+
+\paragraph{Long distances in general.}
+Many systems have sensors far away from the computer that uses them.
+Examples are large machines, greenhouses, warehouses,
+wind turbines or sensors along a train.
+Today, each sensor often needs its own small computer
+that reads the sensor and sends the values in its own format.
+With our approach, one standard network cable and a simple node are enough.
+
+\paragraph{What a real product would need.}
+Our prototype uses a best-effort network.
+A message can arrive late or get lost.
+For cars or machines, timing must be guaranteed.
+IEEE~1722 was made for networks that reserve bandwidth
+and guarantee delivery times.
+A real product would use such a network,
+together with retries and a way to send larger transfers.
+\Cref{sec:results} lists these points as next steps.
