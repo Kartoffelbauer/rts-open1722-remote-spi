@@ -57,8 +57,10 @@ latexmk
 Install the extension **LaTeX Workshop** (`James-Yu.latex-workshop`).
 Open `main.tex` and save to build. `Ctrl+Alt+V` shows the PDF.
 
-On Windows this works as it is. On Fedora, add this to `.vscode/settings.json`
-so the extension builds inside the toolbox:
+On Windows this works as it is. On Fedora, add the lines below to `.vscode/settings.json`
+in the repository root, so the extension builds inside the toolbox.
+The `.vscode/` folder is not in Git, so everyone has to do this once.
+If the file already has settings, put the lines inside its outer `{ }` and add a comma after the setting before them.
 
 ```json
 "latex-workshop.latex.outDir": "%DIR%/build",
@@ -70,3 +72,7 @@ so the extension builds inside the toolbox:
 }],
 "latex-workshop.latex.recipes": [{ "name": "latexmk (toolbox)", "tools": ["latexmk (toolbox)"] }]
 ```
+
+If saving shows `Recipe terminated with fatal error: spawn latexmk ENOENT`,
+the extension is running `latexmk` on the host instead of in the toolbox.
+Check that the lines above are in `.vscode/settings.json`, then run **Developer: Reload Window**.
