@@ -81,6 +81,7 @@ west flash -d build/responder
 | [Open1722 Notes](docs/open1722-notes.md) | GBB support, fixed bugs, spec field summary |
 | [Design Review](docs/design-review.md) | Design decisions checked against spec, goal and hardware |
 | [Decisions](docs/adr/) | Architecture decision records |
+| [Project Report](docs/report/) | LaTeX source of the final project report and how to build it |
 | [Glossary](GLOSSARY.md) | Project terminology |
 
 ## Project Status
