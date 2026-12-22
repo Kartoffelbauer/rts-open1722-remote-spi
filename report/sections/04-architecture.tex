@@ -1,0 +1,28 @@
+\section{System Architecture}
+\label{sec:architecture}
+% About 5 pages, many figures. The main part of the report.
+% Guide: "Describe your system architecture and the technical components you
+% created or connected ... Don't describe every line of code."
+% Source for all subsections: docs/architecture.md
+
+\subsection{Overview}
+\label{sec:overview}
+% Overview figure and a photo of the setup. Hardware list in one sentence
+% or a small table. Roles: the Requester knows the devices, the Responder
+% only moves bytes. (README.md, docs/hardware.md, GLOSSARY.md)
+
+\subsection{The GBB SPI Controller}
+\label{sec:controller}
+% Our main component: lets Zephyr's own drivers use the remote devices
+% unchanged. One chip-select window = one GBB Request.
+% Layer figure: driver -> GBB SPI Controller -> network -> Responder -> SPI.
+
+\subsection{Messages and Timing}
+\label{sec:messages}
+% Header stack figure, Write and Read Requests, Responses, 100 ms timeout.
+% Sequence diagram of one measurement cycle; Wireshark screenshot.
+
+\subsection{Design Decisions}
+\label{sec:decisions}
+% Short table or list: what we chose, what else we considered, why.
+% Source: docs/adr/0001 to 0004, docs/design-review.md

@@ -1,0 +1,31 @@
+% Overview of the setup: Requester -> Ethernet -> Responder -> SPI devices.
+% Same content as the overview diagram in README.md.
+\begin{tikzpicture}[
+    board/.style={draw, rounded corners, fill=blue!8, align=center,
+                  minimum width=3.3cm, minimum height=2.2cm, font=\small},
+    device/.style={draw, rounded corners, fill=orange!15, align=center,
+                   minimum width=2.8cm, minimum height=1.1cm, font=\small},
+    link/.style={-{Stealth}, thick},
+    note/.style={font=\footnotesize},
+  ]
+  \node[board] (req) {\textbf{Requester}\\[2pt] Board A\\ \footnotesize NUCLEO-F439ZI};
+  \node[board, right=3.4cm of req] (rsp) {\textbf{Responder}\\[2pt] Board B\\ \footnotesize NUCLEO-F439ZI};
+  \node[device, right=1.6cm of rsp, yshift=0.75cm] (sen) {BME68x\\ sensor};
+  \node[device, right=1.6cm of rsp, yshift=-0.75cm] (dis) {SHARP Memory\\ Display};
+
+  % Network link
+  \draw[link] ([yshift=4mm]req.east) -- node[note, above] {GBB Request}
+              ([yshift=4mm]rsp.west);
+  \draw[link, dashed] ([yshift=-4mm]rsp.west) -- node[note, below] {GBB Response}
+              ([yshift=-4mm]req.east);
+
+  % SPI wires
+  \draw[thick] ([yshift=3mm]rsp.east) -- (sen.west);
+  \draw[thick] ([yshift=-3mm]rsp.east) -- (dis.west);
+
+  % What each part of the picture is
+  \node[note, font=\footnotesize\itshape, below=0.5cm]
+       at ($(req.south)!0.5!(rsp.south)$) {Ethernet cable (IEEE 1722 over UDP)};
+  \node[note, font=\footnotesize\itshape, below=0.5cm]
+       at ($(rsp.south east)!0.5!(dis.south west)$) {SPI wires};
+\end{tikzpicture}

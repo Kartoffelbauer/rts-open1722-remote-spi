@@ -1,0 +1,115 @@
+% Project report: Real-Time Systems
+% Build: latexmk  (settings in .latexmkrc, output goes to build/)
+% Length: 10 to 30 pages. Due as PDF by mail on January 15th.
+
+\documentclass[
+  11pt,
+  a4paper,
+  parskip=half,        % space between paragraphs instead of indentation
+  toc=bibliography,    % list the references in the table of contents
+  toc=listof,          % list of figures in the table of contents
+  numbers=noenddot,
+]{scrartcl}
+
+% --- Language and fonts ------------------------------------------------------
+\usepackage[english]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% --- Layout ------------------------------------------------------------------
+\usepackage[margin=2.5cm]{geometry}
+
+% --- Figures, tables, code ---------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{tikz}         % diagrams drawn in LaTeX, see figures/*.tex
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage{booktabs}     % nice tables: \toprule, \midrule, \bottomrule
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{listings}     % only for a few short code lines, never whole files
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue!60!black}\bfseries,
+  commentstyle=\color{green!40!black},
+  stringstyle=\color{red!60!black},
+  frame=single,
+  breaklines=true,
+  captionpos=b,
+  language=C,
+}
+
+% --- Units, e.g. \qty{100}{\milli\second}, \qty{1}{\mega\hertz} ------------
+\usepackage{siunitx}
+
+% --- References --------------------------------------------------------------
+\usepackage[style=numeric,sorting=none,backend=biber]{biblatex}
+\addbibresource{references.bib}
+\usepackage{csquotes}
+
+% --- Links (load late) -------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,capitalise]{cleveref} % \cref{sec:intro} -> "Section 1"
+
+% --- Helpers -----------------------------------------------------------------
+% Mark open work in the text: \todo{write this}
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{TODO:} #1}}
+% Project terms from GLOSSARY.md, set the same way everywhere
+\newcommand{\term}[1]{\emph{#1}}
+
+\input{team}
+
+\hypersetup{
+  pdftitle={\projectname},
+  pdfsubject={\coursename, \semester},
+}
+
+\begin{document}
+
+% --- Cover sheet -------------------------------------------------------------
+\begin{titlepage}
+  \centering
+  \vspace*{2cm}
+  {\Large \coursename\par}
+  \vspace{0.3cm}
+  {\large \semester\par}
+  \vspace{2cm}
+  {\Huge\bfseries \projectname\par}
+  \vspace{0.6cm}
+  {\large \projectsubtitle\par}
+  \vspace{2cm}
+  % \includegraphics[width=0.6\textwidth]{setup-photo}\par\vspace{1.5cm}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Name} & \textbf{Matriculation number} \\
+    \midrule
+    \teammembers
+    \bottomrule
+  \end{tabular}
+  \vfill
+  {\large \university\par}
+  \vspace{0.3cm}
+  {\today\par}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\input{sections/01-introduction}
+\input{sections/02-use-cases}
+\input{sections/03-background}
+\input{sections/04-architecture}
+\input{sections/05-challenges}
+\input{sections/06-teamwork}
+\input{sections/07-ai}
+\input{sections/08-contributions}
+\input{sections/09-results}
+\input{sections/10-lessons}
+
+\printbibliography
+
+\appendix
+\input{sections/appendix}
+
+\end{document}

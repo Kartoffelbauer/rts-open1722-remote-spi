@@ -1,0 +1,54 @@
+\section{Introduction}
+\label{sec:intro}
+
+Small sensors and displays are often connected to a microcontroller over SPI.
+SPI is a simple bus with only a few wires.
+It works well over short distances,
+so the controller and its devices usually sit close together on the same board.
+
+In this project we move SPI onto the network.
+Our task was to control SPI devices that are wired to a different board.
+Every SPI transfer travels over Ethernet as an IEEE~1722 message.
+IEEE~1722 is a standard for sending time-critical data over a network,
+for example audio, video or control data in cars~\cite{ieee1722}.
+It defines a message type called \term{Generic Byte Bus} (GBB),
+which carries the transfers of simple byte buses like SPI.
+To build and read these messages,
+we use Open1722, an open-source library for IEEE~1722~\cite{open1722}.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/overview}
+  \caption{Overview of the project.
+    The Requester sends each SPI transfer as a GBB Request over Ethernet.
+    The Responder runs it on its SPI wires and answers with a GBB Response.}
+  \label{fig:overview}
+\end{figure}
+
+\Cref{fig:overview} shows our setup.
+Two NUCLEO-F439ZI boards run the Zephyr real-time operating system~\cite{zephyr}
+and are connected by an Ethernet cable.
+The first board, the \term{Requester}, decides what happens.
+It sends a \term{GBB Request} for every SPI transfer.
+The second board, the \term{Responder}, has two devices wired to it:
+a BME68x environmental sensor and a SHARP Memory Display.
+It carries out each request on its SPI pins
+and sends back a \term{GBB Response} with the result.
+
+Our goal was that the Requester can use the remote devices
+as if they were wired to it directly.
+The Responder, on the other hand, knows nothing about the devices.
+It only forwards bytes.
+This keeps the Responder generic:
+a new device needs changes on the Requester
+and only one new entry in a table on the Responder.
+
+The rest of this report is structured as follows.
+\Cref{sec:use-cases} describes where a system like ours could be used.
+\Cref{sec:background} explains the basics of SPI, IEEE~1722 and our tools.
+\Cref{sec:architecture} shows the architecture of our system,
+and \cref{sec:challenges} covers the challenges we met.
+\Cref{sec:teamwork,sec:ai,sec:contributions} describe our teamwork,
+how we used AI and what we contributed back to Open1722.
+\Cref{sec:results} presents the results,
+and \cref{sec:lessons} sums up what we learned.

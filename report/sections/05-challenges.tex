@@ -1,0 +1,37 @@
+\section{Challenges}
+\label{sec:challenges}
+% About 3 to 4 pages.
+% Guide: "Which (technical) challenges did you encounter? How did you solve
+% them? What couldn't you solve?"
+% Each challenge is a \paragraph (bold heading, not in the table of
+% contents): the problem, why it happened, what we did. Pick the best ones.
+
+\subsection{Solved Challenges}
+\label{sec:solved}
+
+\paragraph{Changing the hardware.}
+% OLED and BME280 replaced by the SHARP display and the BME68x.
+% Source: docs/adr/0002, docs/adr/0003
+
+\paragraph{Pin conflict between SPI and Ethernet.}
+% PA7 is both SPI1 MOSI and an Ethernet signal; MOSI moved to PB5.
+
+\paragraph{Display updates too large for one message.}
+% A full screen is 3362 bytes, one message carries at most 1440:
+% frames are sent in blocks of up to 71 lines.
+
+\paragraph{Drivers that start before the network is ready.}
+% Deferred init, retry every second.
+
+\paragraph{Several threads on one remote bus.}
+% Display VCOM thread and main thread; network work in its own thread.
+
+\paragraph{Testing without both boards.}
+% Unit tests on native_sim, tools/gbb_pc.py as a stand-in board, Wireshark.
+% Source: docs/debugging.md
+
+\subsection{What We Could Not Solve}
+\label{sec:unsolved}
+% Honest list, e.g. no GBB segmentation, one request at a time, no retry,
+% lost display blocks only fixed by the next frame.
+% Source: docs/design-review.md (open items), docs/architecture.md
