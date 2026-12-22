@@ -4,13 +4,13 @@ LaTeX source of our project report for this course.
 
 | File | Content |
 |---|---|
-| `main.tex` | Packages, cover sheet, order of the sections |
+| `report.tex` | Packages, cover sheet, order of the sections |
 | `team.tex` | Project name, semester, team members |
 | `sections/` | One file per section |
 | `figures/` | Images and TikZ diagrams |
 | `references.bib` | Sources, cite with `\cite{key}` |
 
-The PDF is written to `build/main.pdf`.
+The PDF is written to `build/report/report.pdf` in the repository root, next to the Zephyr builds.
 
 ## Linux (Fedora, with toolbox)
 
@@ -55,15 +55,21 @@ latexmk
 ## VS Code
 
 Install the extension **LaTeX Workshop** (`James-Yu.latex-workshop`).
-Open `main.tex` and save to build. `Ctrl+Alt+V` shows the PDF.
+Open `report.tex` and save to build. `Ctrl+Alt+V` shows the PDF.
 
-On Windows this works as it is. On Fedora, add the lines below to `.vscode/settings.json`
-in the repository root, so the extension builds inside the toolbox.
+Add the lines below to `.vscode/settings.json` in the repository root.
 The `.vscode/` folder is not in Git, so everyone has to do this once.
 If the file already has settings, put the lines inside its outer `{ }` and add a comma after the setting before them.
 
+Everyone (Windows and Linux), so the PDF ends up in `build/report/`:
+
 ```json
-"latex-workshop.latex.outDir": "%DIR%/build",
+"latex-workshop.latex.outDir": "%WORKSPACE_FOLDER%/build/report",
+```
+
+On Fedora also add these lines, so the extension builds inside the toolbox:
+
+```json
 "latex-workshop.latex.tools": [{
   "name": "latexmk (toolbox)",
   "command": "toolbox",
