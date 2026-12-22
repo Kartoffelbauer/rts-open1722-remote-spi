@@ -17,3 +17,7 @@ Back to the [project README](../README.md).
 - [Open1722 Upstream Candidates](open1722-upstream-candidates.md): library changes that come from our GBB code
 - [Design Review](design-review.md): each design decision checked against the spec, the project goal and the hardware
 - [Decisions](adr/): architecture decision records
+
+## Report
+
+- [Project Report](report/): LaTeX source of the final project report and how to build it
