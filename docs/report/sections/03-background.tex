@@ -13,12 +13,36 @@
 \label{sec:spi}
 % Clock, data out, data in, chip select. Small figure.
 
+We use the Serial Peripheral Interface (SPI) for our peripheral connections. SPI is a synchronous serial communication interface commonly used to connect a controller to peripheral devices over short distances. 
+“Synchronous” means that the devices coordinate when data is sent and received using a clock signal. (CITATION WIKIPEDIA PAGE SPI)
+
+In the common four-wire configuration, SPI uses the two data lines, MOSI and MISO, a serial clock (SCLK) and a chip-select (CS) signal.
+MOSI carries data from the controller to the peripheral, while MISO carries data from the peripheral to the controller. Both lines can be active at the same time, so data can be sent and received simultanously. 
+SCLK is the generated clock signal of the controller. 
+CS is used to choose which peripheral to communicate with. By driving CS active-low the controller selects the peripheral and deselects it by driving CS active-high. Put simply, the controller activates the CS line for the peripheral it wants to talk to. In turn the other peripherals are not selected. While the peripheral is selected, clock pulses on SCLK harmonizes the bits being sent on MOSI and received on MISO. When several peripherals share an SPI bus, each normally has its own CS line. (CITATION WIKIPEDIA PAGE SPI)
+
+The controller and peripheral must also agree on when data is read relative to the clock. % Clock polarity (CPOL) sets the clock's idle level, and clock phase (CPHA) determines which clock edge is used to sample data. The possible combinations are commonly called SPI modes 0 through 3. If the devices use different settings, the receiver may read the data at the wrong time. The appropriate mode and maximum clock rate depend on the peripheral and should be taken from its documentation.
+Furthermore they have to agree on the bit order. Whether the most significant bit (MSB) or least significant bit (LSB) is sent first. 
+In our project, Zephyr's SPI support applies the settings used for each peripheral. These settings are described through the project configuration, including devicetree where applicable. (PLS GUYS CHECK IF THIS IS TRUE THAT IS JUST MY SPECULATION!)
+
+That means our SPI transfers send and receive bits in time with the clock while one of our peripherals is selected. The transfer length, clock settings, rate, and bit order depend on the devices and their configuration.
+
 \subsection{IEEE 1722 and the Generic Byte Bus}
 \label{sec:gbb}
 % What IEEE 1722 is, what GBB adds, transport over UDP (Annex J).
 % Source: docs/open1722-notes.md, GLOSSARY.md
 
+IEEE 1722 defines formats for transporting time-sensitive media and to control data between devices on a network. Its formats include AVTP Control Format (ACF) messages, which can carry data for different kinds of control and peripheral buses. In this project, an ACF message uses the Generic Byte Bus (GBB) format to describe an operation to perform on a byte-oriented peripheral bus~\cite{ieee1722}. In this project, the IEEE 1722 packet is encapsulated in UDP over IP, and sent across the Ethernet network.
+
+A GBB request asks a responder to perform one operation on a particular Byte Bus. A Byte Bus is a logical bus on the responder, identified by its Byte Bus ID. The ID tells the responder which bus to use. Each bus can have its own SPI settings, such as chip select and bit order. In our case, a Byte Bus is not a network connection: it represents our peripheral buses available at the Responder~\cite{ieee1722}.
+
+GBB requests can be write or read requests. A write request contains bytes for the responder to send to the selected peripheral. A read request contains any initial bytes needed by the peripheral, such as an instruction or register address, and specifies how many bytes are read. The responder performs the requested SPI transfer as one bus transaction: It selects the peripheral with CS, clocks out the request bytes, and for a read request it clocks in the requested data. After carrying out a request, the responder sends a GBB response with all the requested data. A response is associated with the request that caused it and reports whether the operation succeeded. Each request has a transaction number chosen by the requester. The responder copies that number into the response so the requester can match the response to the correct request, including when requests and responses are in transit at the same time.
+
 \subsection{Zephyr and Open1722}
 \label{sec:zephyr-open1722}
 % Zephyr: real-time OS on both boards, with ready drivers for our devices.
 % Open1722: open-source library that builds and reads IEEE 1722 headers.
+
+Zephyr runs on both boards and provides the operating-system and device-driver support. Zephyr is an open-source real-time operating system (RTOS) for embedded devices. An RTOS provides the basic software services an embedded application needs, such as managing tasks and interacting with hardware. Zephyr also provides device drivers: software components that let an application use hardware through a consistent interface, rather than controlling every device directly. The available drivers depend on the board and the devices being used~\cite{zephyr}.
+
+As mentioned before we use Open1722 to construct and interpret the IEEE 1722 messages exchanged between our boards. Open1722 is an open-source C implementation of IEEE 1722. It provides data structures and functions for constructing and parsing IEEE 1722 protocol messages, including ACF formats such as GBB. It does not replace the operating system or define a separate transport protocol; it helps software work with the IEEE 1722 message format~\cite{open1722}.
